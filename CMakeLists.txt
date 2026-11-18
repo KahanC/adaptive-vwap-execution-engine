@@ -45,3 +45,57 @@ if(BUILD_TESTING)
         COMMAND test_engine
     )
 endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_order
+        tests/test_order.cpp
+    )
+
+    target_include_directories(
+        test_order
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME ParentOrderValidation
+        COMMAND test_order
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_child_order
+        tests/test_child_order.cpp
+    )
+
+    target_include_directories(
+        test_child_order
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME ChildOrderValidation
+        COMMAND test_child_order
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_schedule
+        tests/test_schedule.cpp
+    )
+
+    target_include_directories(
+        test_schedule
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME ScheduleValidation
+        COMMAND test_schedule
+    )
+endif()
