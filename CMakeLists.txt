@@ -99,3 +99,39 @@ if(BUILD_TESTING)
         COMMAND test_schedule
     )
 endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_market
+        tests/test_market.cpp
+    )
+
+    target_include_directories(
+        test_market
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME MarketSnapshotValidation
+        COMMAND test_market
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_market_sequence
+        tests/test_market_sequence.cpp
+    )
+
+    target_include_directories(
+        test_market_sequence
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME MarketSequenceValidation
+        COMMAND test_market_sequence
+    )
+endif()
