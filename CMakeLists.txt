@@ -135,3 +135,39 @@ if(BUILD_TESTING)
         COMMAND test_market_sequence
     )
 endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_fill
+        tests/test_fill.cpp
+    )
+
+    target_include_directories(
+        test_fill
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME ExecutionFillValidation
+        COMMAND test_fill
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(
+        test_metrics
+        tests/test_metrics.cpp
+    )
+
+    target_include_directories(
+        test_metrics
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME ExecutionMetricsValidation
+        COMMAND test_metrics
+    )
+endif()
