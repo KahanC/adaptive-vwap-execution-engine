@@ -170,4 +170,19 @@ if(BUILD_TESTING)
         NAME ExecutionMetricsValidation
         COMMAND test_metrics
     )
+    add_executable(
+    test_twap
+    tests/test_twap.cpp
+    )
+
+    target_include_directories(
+        test_twap
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME TWAPScheduleValidation
+        COMMAND test_twap
+    )
 endif()
