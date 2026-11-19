@@ -185,4 +185,17 @@ if(BUILD_TESTING)
         NAME TWAPScheduleValidation
         COMMAND test_twap
     )
+    add_executable(test_vwap
+    tests/test_vwap.cpp
+    )
+
+    target_include_directories(test_vwap
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME VWAPScheduleValidation
+        COMMAND test_vwap
+    )
 endif()

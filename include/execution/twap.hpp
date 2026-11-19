@@ -40,7 +40,7 @@ inline std::vector<ChildOrder> generate_twap_schedule(
         parent.quantity % actual_intervals;
 
     std::vector<ChildOrder> schedule;
-    schedule.reserve(actual_intervals);
+    schedule.reserve(static_cast<std::size_t>(actual_intervals));
 
     for (int i = 0; i < actual_intervals; ++i) {
         const int minute =
