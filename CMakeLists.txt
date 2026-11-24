@@ -199,3 +199,41 @@ if(BUILD_TESTING)
         COMMAND test_vwap
     )
 endif()
+
+# Adaptive VWAP scheduler tests
+if(BUILD_TESTING)
+    add_executable(
+        test_adaptive_vwap
+        tests/test_adaptive_vwap.cpp
+    )
+
+    target_include_directories(
+        test_adaptive_vwap
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME AdaptiveVWAPScheduleValidation
+        COMMAND test_adaptive_vwap
+    )
+endif()
+
+
+if(BUILD_TESTING)
+    add_executable(
+        test_adaptive_vwap_edge
+        tests/test_adaptive_vwap_edge.cpp
+    )
+
+    target_include_directories(
+        test_adaptive_vwap_edge
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    add_test(
+        NAME AdaptiveVWAPEdgeCaseValidation
+        COMMAND test_adaptive_vwap_edge
+    )
+endif()
