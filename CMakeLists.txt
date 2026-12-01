@@ -237,3 +237,24 @@ if(BUILD_TESTING)
         COMMAND test_adaptive_vwap_edge
     )
 endif()
+
+# Execution simulator tests
+add_executable(test_simulator
+    tests/test_simulator.cpp
+)
+
+target_include_directories(test_simulator PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_compile_options(test_simulator PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wconversion
+)
+
+add_test(
+    NAME ExecutionSimulatorValidation
+    COMMAND test_simulator
+)
