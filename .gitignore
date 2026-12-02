@@ -53,3 +53,5 @@ results/*
 /build-release/
 
 /.venv-research/
+
+/build-production/

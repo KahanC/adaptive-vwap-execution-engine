@@ -239,48 +239,49 @@ if(BUILD_TESTING)
 endif()
 
 # Execution simulator tests
-add_executable(test_simulator
-    tests/test_simulator.cpp
-)
+if(BUILD_TESTING)
+    add_executable(test_simulator
+        tests/test_simulator.cpp
+    )
 
-target_include_directories(test_simulator PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+    target_include_directories(test_simulator PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
 
-target_compile_options(test_simulator PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-    -Wconversion
-)
+    target_compile_options(test_simulator PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wconversion
+    )
 
-add_test(
-    NAME ExecutionSimulatorValidation
-    COMMAND test_simulator
-)
+    add_test(
+        NAME ExecutionSimulatorValidation
+        COMMAND test_simulator
+    )
 
-add_executable(
-    test_constrained_simulator
-    tests/test_constrained_simulator.cpp
-)
+    add_executable(
+        test_constrained_simulator
+        tests/test_constrained_simulator.cpp
+    )
 
-target_include_directories(
-    test_constrained_simulator
-    PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+    target_include_directories(
+        test_constrained_simulator
+        PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
 
-target_compile_options(
-    test_constrained_simulator
-    PRIVATE
-    -Wall -Wextra -Wpedantic -Wconversion
-)
+    target_compile_options(
+        test_constrained_simulator
+        PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion
+    )
 
-add_test(
-    NAME ConstrainedExecutionSimulatorValidation
-    COMMAND test_constrained_simulator
-)
-
+    add_test(
+        NAME ConstrainedExecutionSimulatorValidation
+        COMMAND test_constrained_simulator
+    )
+endif()
 
 # Market impact model tests
 if(BUILD_TESTING)
@@ -603,3 +604,21 @@ target_link_libraries(
     enhanced_parameter_sweep
     PRIVATE Threads::Threads
 )
+
+# Execution trajectory research exporter
+add_executable(
+    trajectory_export
+    src/trajectory_export.cpp
+)
+
+target_include_directories(
+    trajectory_export
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(
+        trajectory_export
+        PRIVATE -Wall -Wextra -Wpedantic -Wconversion
+    )
+endif()

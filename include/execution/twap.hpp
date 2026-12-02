@@ -57,7 +57,7 @@ inline std::vector<ChildOrder> generate_twap_schedule(
         parent.symbol,
         parent.side,
         quantity,
-        minute       
+        minute
         });
     }
 

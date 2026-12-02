@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "original_manifest": "research/held_out_source_fingerprints.json",
+  "original_manifest_sha256": "2c0172793153395cf5d3dbb4908f83a0a2d740cf44816365375a68245d66f5ff",
+  "reference_commit": "44a6be7",
+  "frozen_source_count": 44,
+  "unchanged_source_count": 42,
+  "modified_source_count": 2,
+  "changes": {
+    "CMakeLists.txt": {
+      "original_sha256": "95f46d1d8ea749090dca07f628db82f0bcb49b39eba09878abc9968a1fb362c3",
+      "original_commit": "44a6be7",
+      "current_sha256": "a1a4756f07a5f41f85a89b36840b96d1f6a9f042151e3c4ad46ccdc23e4efacd",
+      "classification": "build_infrastructure",
+      "reason": "Guard simulator test targets with BUILD_TESTING and register the trajectory exporter as a CMake target",
+      "research_methodology_changed": false
+    },
+    "include/execution/twap.hpp": {
+      "original_sha256": "c9b2ace4fabfa42d971f9f18ed6427774df19e6f711fbe34b21491a090baf45f",
+      "original_commit": "44a6be7",
+      "current_sha256": "3038c1f12883e9f6982c755e7f270db1c81d12a729610949add89ea23f45ac02",
+      "classification": "whitespace_only",
+      "reason": "Remove trailing whitespace on line 60",
+      "research_methodology_changed": false
+    }
+  }
+}
