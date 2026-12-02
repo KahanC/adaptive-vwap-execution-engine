@@ -258,3 +258,25 @@ add_test(
     NAME ExecutionSimulatorValidation
     COMMAND test_simulator
 )
+
+add_executable(
+    test_constrained_simulator
+    tests/test_constrained_simulator.cpp
+)
+
+target_include_directories(
+    test_constrained_simulator
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_compile_options(
+    test_constrained_simulator
+    PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion
+)
+
+add_test(
+    NAME ConstrainedExecutionSimulatorValidation
+    COMMAND test_constrained_simulator
+)
