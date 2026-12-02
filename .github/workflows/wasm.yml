@@ -1,0 +1,171 @@
+name: WebAssembly Validation
+
+on:
+  push:
+    branches:
+      - feature/interactive-execution-lab
+    paths:
+      - 'src/wasm_probe.cpp'
+      - 'include/**'
+      - '.github/workflows/wasm.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/wasm_probe.cpp'
+      - 'include/**'
+      - '.github/workflows/wasm.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine-compatibility:
+    name: Native and WebAssembly compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 \
+            https://github.com/emscripten-core/emsdk.git \
+            "$RUNNER_TEMP/emsdk"
+
+          cd "$RUNNER_TEMP/emsdk"
+          ./emsdk install 4.0.10
+          ./emsdk activate 4.0.10
+
+      - name: Compile native engine probe
+        run: |
+          mkdir -p build-wasm
+
+          g++ \
+            -std=c++17 \
+            -O3 \
+            -Wall \
+            -Wextra \
+            -Wpedantic \
+            -Wconversion \
+            -pthread \
+            -Iinclude \
+            src/wasm_probe.cpp \
+            -o build-wasm/native_probe
+
+      - name: Execute native engine
+        run: |
+          set -o pipefail
+          ./build-wasm/native_probe \
+            | tee build-wasm/native_output.txt
+
+      - name: Compile WebAssembly engine
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+
+          em++ --version
+
+          em++ \
+            -std=c++17 \
+            -O3 \
+            -Wall \
+            -Wextra \
+            -Wpedantic \
+            -Wconversion \
+            -fexceptions \
+            -Iinclude \
+            -sENVIRONMENT=node \
+            -sALLOW_MEMORY_GROWTH=1 \
+            -sEXIT_RUNTIME=1 \
+            src/wasm_probe.cpp \
+            -o build-wasm/wasm_probe.js
+
+      - name: Execute WebAssembly engine
+        run: |
+          set -o pipefail
+          node build-wasm/wasm_probe.js \
+            | tee build-wasm/wasm_output.txt
+
+      - name: Validate execution outputs
+        run: |
+          python3 - <<'PY'
+          import math
+          from pathlib import Path
+
+          def read_output(filename):
+              text = Path(filename).read_text()
+              assert "PASS: ENGINE COMPATIBILITY PROBE" in text
+              return dict(
+                  line.split("=", 1)
+                  for line in text.splitlines()
+                  if "=" in line
+              )
+
+          native = read_output(
+              "build-wasm/native_output.txt"
+          )
+          wasm = read_output(
+              "build-wasm/wasm_output.txt"
+          )
+
+          for result in (native, wasm):
+              assert result["environment"] == "dynamic_stress"
+              assert int(result["seed"]) == 42
+              assert int(result["quantity"]) == 50000
+              assert int(result["intervals"]) == 270
+              assert int(result["adaptive_config"]) == 229
+
+              for strategy in ("vwap", "adaptive"):
+                  filled = int(result[f"{strategy}_filled"])
+                  completion = float(
+                      result[f"{strategy}_completion"]
+                  )
+                  cost = float(result[f"{strategy}_is_bps"])
+
+                  assert 0 <= filled <= 50000
+                  assert math.isfinite(cost)
+                  assert math.isclose(
+                      completion,
+                      filled / 50000,
+                      abs_tol=1e-9
+                  )
+
+              assert math.isclose(
+                  float(result["is_difference_bps"]),
+                  float(result["adaptive_is_bps"]) -
+                  float(result["vwap_is_bps"]),
+                  abs_tol=1e-8
+              )
+
+          print("PASS: Native execution invariants")
+          print("PASS: WebAssembly execution invariants")
+
+          print("\n===== CROSS-TOOLCHAIN COMPARISON =====")
+
+          for key in native:
+              print(
+                  f"{key}: "
+                  f"native={native[key]} | "
+                  f"wasm={wasm[key]}"
+              )
+
+          print("\nPASS: WEBASSEMBLY COMPATIBILITY")
+          PY
+
+      - name: Upload compatibility artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-compatibility-probe
+          path: build-wasm/
+          retention-days: 7
