@@ -413,3 +413,59 @@ if(BUILD_TESTING)
         COMMAND test_benchmark_edge
     )
 endif()
+
+# Synthetic stochastic market validation
+if(BUILD_TESTING)
+    foreach(target IN ITEMS
+        test_synthetic_config
+        test_stochastic_dynamics
+        test_market_microstructure
+        test_synthetic_market
+        test_synthetic_market_edge
+    )
+        add_executable(
+            ${target}
+            tests/${target}.cpp
+        )
+
+        target_include_directories(
+            ${target}
+            PRIVATE
+            ${PROJECT_SOURCE_DIR}/include
+        )
+
+        target_compile_options(
+            ${target}
+            PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wconversion
+        )
+    endforeach()
+
+    add_test(
+        NAME SyntheticMarketConfigValidation
+        COMMAND test_synthetic_config
+    )
+
+    add_test(
+        NAME StochasticDynamicsValidation
+        COMMAND test_stochastic_dynamics
+    )
+
+    add_test(
+        NAME MarketMicrostructureValidation
+        COMMAND test_market_microstructure
+    )
+
+    add_test(
+        NAME SyntheticMarketIntegrationValidation
+        COMMAND test_synthetic_market
+    )
+
+    add_test(
+        NAME SyntheticMarketEdgeCaseValidation
+        COMMAND test_synthetic_market_edge
+    )
+endif()

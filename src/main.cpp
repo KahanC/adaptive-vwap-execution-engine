@@ -1,4 +1,4 @@
-#include "execution/benchmark.hpp"
+#include "execution/experiment_export.hpp"
 
 #include <exception>
 #include <iomanip>
@@ -48,73 +48,16 @@ BenchmarkConfig make_demo_config() {
     return config;
 }
 
-void write_optional(
-    const std::optional<double>& value
-) {
-    if (value.has_value()) {
-        std::cout << *value;
-    }
-}
-
 void print_csv(const BenchmarkResult& result) {
-    std::cout << std::setprecision(
-        std::numeric_limits<double>::max_digits10
-    );
-
-    std::cout
-        << "strategy,uses_future_information,"
-        << "parent_quantity,filled_quantity,"
-        << "remaining_quantity,completion_rate,"
-        << "arrival_price,terminal_price,"
-        << "market_vwap_proxy,"
-        << "average_execution_price,"
-        << "arrival_slippage_bps,vwap_slippage_bps,"
-        << "total_notional,total_fees,"
-        << "executed_shortfall,"
-        << "residual_opportunity_cost,"
-        << "total_implementation_shortfall,"
-        << "implementation_shortfall_bps\n";
-
-    for (const auto& entry : result.strategies) {
-        const auto& m = entry.metrics;
-
-        std::cout
-            << strategy_name(entry.strategy) << ','
-            << (entry.uses_future_information ? 1 : 0)
-            << ','
-            << m.parent_quantity << ','
-            << m.filled_quantity << ','
-            << m.remaining_quantity << ','
-            << m.completion_rate << ','
-            << result.prices.arrival_price << ','
-            << result.prices.terminal_price << ',';
-
-        write_optional(result.prices.market_vwap);
-        std::cout << ',';
-
-        write_optional(m.average_execution_price);
-        std::cout << ',';
-
-        write_optional(m.arrival_slippage_bps);
-        std::cout << ',';
-
-        write_optional(m.vwap_slippage_bps);
-
-        std::cout
-            << ',' << m.total_notional
-            << ',' << m.total_fees
-            << ',' << m.executed_shortfall
-            << ',' << m.residual_opportunity_cost
-            << ',' << m.total_implementation_shortfall
-            << ',' << m.implementation_shortfall_bps
-            << '\n';
-    }
+    write_benchmark_csv(std::cout, result);
 }
 
 void print_summary(
     const BenchmarkScenario& scenario,
     const BenchmarkConfig& config,
-    const BenchmarkResult& result
+    const BenchmarkResult& result,
+    const std::string& experiment_name =
+        "Deterministic benchmark"
 ) {
     std::cout << std::fixed << std::setprecision(4);
 
@@ -122,7 +65,7 @@ void print_summary(
         << "\nADAPTIVE VWAP EXECUTION ENGINE\n"
         << "========================================"
         << "========================================\n"
-        << "Experiment: Deterministic benchmark\n"
+        << "Experiment: " << experiment_name << '\n'
         << "Symbol: " << scenario.parent.symbol << '\n'
         << "Side: "
         << (scenario.parent.side == Side::Buy
@@ -196,21 +139,82 @@ void print_summary(
         << "- Market VWAP is a volume-weighted "
         << "midpoint proxy.\n"
         << "- Results describe one synthetic "
-        << "deterministic scenario.\n\n";
+        << "market path.\n\n";
 }
 
 void print_usage(const char* program) {
     std::cout
         << "Usage: " << program << " [--csv | --help]\n"
-        << "  Default: human-readable benchmark\n"
-        << "  --csv:   machine-readable benchmark results\n"
-        << "  --help:  display usage information\n";
+        << "       " << program
+        << " --synthetic [options]\n\n"
+        << "Default: deterministic benchmark\n"
+        << "--csv: deterministic CSV output\n"
+        << "--help: display usage information\n\n"
+        << "Synthetic experiment options:\n"
+        << "  --seed N             Default: 42\n"
+        << "  --regime NAME        normal, volatile, "
+        << "illiquid, stressed\n"
+        << "  --scenario NAME      baseline or stress\n"
+        << "  --quantity N         Default: 50000\n"
+        << "  --side SIDE          buy or sell\n"
+        << "  --participation X    Default: 0.20\n"
+        << "  --start N            Default: 60\n"
+        << "  --end N              Default: 330 "
+        << "(exclusive)\n"
+        << "  --output-dir PATH    Empty output directory\n";
+}
+
+int run_synthetic_experiment(int argc, char* argv[]) {
+    const auto config =
+        parse_experiment_arguments(argc, argv);
+
+    const auto market = generate_synthetic_market(
+        config.market,
+        config.make_events()
+    );
+
+    const auto scenario =
+        make_synthetic_benchmark_scenario(
+            config.parent, market
+        );
+
+    const auto result =
+        run_benchmark(scenario, config.benchmark);
+
+    export_experiment(
+        config, market, scenario, result
+    );
+
+    print_summary(
+        scenario,
+        config.benchmark,
+        result,
+        "Stochastic benchmark"
+    );
+
+    std::cout
+        << "Seed: " << config.market.seed << '\n'
+        << "Initial regime: "
+        << regime_name(config.market.regime) << '\n'
+        << "Scenario: " << config.scenario << '\n'
+        << "Execution window: ["
+        << config.parent.start_minute << ", "
+        << config.parent.end_minute << ")\n"
+        << "Datasets exported to: "
+        << config.output_dir.string() << '\n';
+
+    return 0;
 }
 
 } // namespace
 
 int main(int argc, char* argv[]) {
     try {
+        if (argc >= 2 &&
+            std::string(argv[1]) == "--synthetic") {
+            return run_synthetic_experiment(argc, argv);
+        }
+
         bool csv = false;
 
         if (argc > 2) {
