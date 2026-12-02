@@ -378,3 +378,38 @@ if(BUILD_TESTING)
         COMMAND test_causal_execution
     )
 endif()
+
+# Unified benchmark validation
+if(BUILD_TESTING)
+    foreach(target IN ITEMS
+        test_benchmark_metrics
+        test_benchmark
+        test_benchmark_edge
+    )
+        add_executable(${target} tests/${target}.cpp)
+
+        target_include_directories(
+            ${target} PRIVATE ${PROJECT_SOURCE_DIR}/include
+        )
+
+        target_compile_options(
+            ${target} PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion
+        )
+    endforeach()
+
+    add_test(
+        NAME BenchmarkMetricsValidation
+        COMMAND test_benchmark_metrics
+    )
+
+    add_test(
+        NAME UnifiedBenchmarkValidation
+        COMMAND test_benchmark
+    )
+
+    add_test(
+        NAME BenchmarkEdgeCaseValidation
+        COMMAND test_benchmark_edge
+    )
+endif()
