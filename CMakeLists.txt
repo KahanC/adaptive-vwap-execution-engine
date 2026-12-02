@@ -353,3 +353,28 @@ if(BUILD_TESTING)
         COMMAND test_carry_forward
     )
 endif()
+
+# Causal adaptive execution tests
+if(BUILD_TESTING)
+    add_executable(
+        test_causal_execution
+        tests/test_causal_execution.cpp
+    )
+
+    target_include_directories(
+        test_causal_execution
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(
+        test_causal_execution
+        PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion
+    )
+
+    add_test(
+        NAME CausalExecutionValidation
+        COMMAND test_causal_execution
+    )
+endif()
