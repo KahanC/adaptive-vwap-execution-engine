@@ -469,3 +469,137 @@ if(BUILD_TESTING)
         COMMAND test_synthetic_market_edge
     )
 endif()
+
+# Monte Carlo execution research engine
+find_package(Threads REQUIRED)
+
+add_executable(
+    monte_carlo_engine
+    src/monte_carlo_main.cpp
+)
+
+target_include_directories(
+    monte_carlo_engine
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(
+    monte_carlo_engine
+    PRIVATE -Wall -Wextra -Wpedantic -Wconversion
+)
+
+target_link_libraries(
+    monte_carlo_engine
+    PRIVATE Threads::Threads
+)
+
+if(BUILD_TESTING)
+    add_executable(
+        test_monte_carlo
+        tests/test_monte_carlo.cpp
+    )
+
+    target_include_directories(
+        test_monte_carlo
+        PRIVATE ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(
+        test_monte_carlo
+        PRIVATE -Wall -Wextra -Wpedantic -Wconversion
+    )
+
+    target_link_libraries(
+        test_monte_carlo
+        PRIVATE Threads::Threads
+    )
+
+    add_test(
+        NAME MonteCarloResearchValidation
+        COMMAND test_monte_carlo
+    )
+endif()
+
+# Parameter sensitivity research
+add_executable(
+    parameter_sweep
+    src/parameter_sweep.cpp
+)
+
+target_include_directories(
+    parameter_sweep
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(
+    parameter_sweep
+    PRIVATE -Wall -Wextra -Wpedantic -Wconversion
+)
+
+# Enhanced causal execution validation
+if(BUILD_TESTING)
+    add_executable(
+        test_causal_enhancements
+        tests/test_causal_enhancements.cpp
+    )
+
+    target_include_directories(
+        test_causal_enhancements
+        PRIVATE ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(
+        test_causal_enhancements
+        PRIVATE -Wall -Wextra -Wpedantic -Wconversion
+    )
+
+    add_test(
+        NAME CausalEnhancementValidation
+        COMMAND test_causal_enhancements
+    )
+endif()
+
+# Preserve assertions in optimized test builds
+# Production executables retain their normal Release flags.
+if(BUILD_TESTING)
+    get_property(
+        project_targets
+        DIRECTORY
+        PROPERTY BUILDSYSTEM_TARGETS
+    )
+
+    foreach(target IN LISTS project_targets)
+        if(target MATCHES "^test_")
+            if(MSVC)
+                target_compile_options(
+                    ${target} PRIVATE /UNDEBUG
+                )
+            else()
+                target_compile_options(
+                    ${target} PRIVATE -UNDEBUG
+                )
+            endif()
+        endif()
+    endforeach()
+endif()
+
+# Parallel enhanced execution optimization
+add_executable(
+    enhanced_parameter_sweep
+    src/enhanced_parameter_sweep.cpp
+)
+
+target_include_directories(
+    enhanced_parameter_sweep
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(
+    enhanced_parameter_sweep
+    PRIVATE -Wall -Wextra -Wpedantic -Wconversion
+)
+
+target_link_libraries(
+    enhanced_parameter_sweep
+    PRIVATE Threads::Threads
+)

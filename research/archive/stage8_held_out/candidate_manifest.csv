@@ -1,0 +1,12 @@
+config_id,strategy,alpha,beta,reference_liquidity,feedback,urgency,power,min_adjustment,max_adjustment,terminal_urgency
+-1,VWAP,,,,,,,,,
+-2,Original Causal,1,1,400,0,0,2,0.25,2,1
+65,Enhanced Causal,0.5,0,200,0,0,2,0.25,2,1
+192,Enhanced Causal,1,0,200,4,4,1,0.25,2,1
+229,Enhanced Causal,0.5,0,200,16,16,0.5,0.25,2,1
+217,Enhanced Causal,0.5,0,200,4,16,0.5,0.25,2,1
+247,Enhanced Causal,1,0,200,16,16,0.5,0.25,2,1
+120,Enhanced Causal,0.5,0,200,4,0.5,3,0.25,2,1
+117,Enhanced Causal,0.5,0,200,4,0,2,0.25,2,1
+55,Enhanced Causal,0.25,0,200,4,0.5,3,0.25,2,1
+52,Enhanced Causal,0.25,0,200,4,0,2,0.25,2,1

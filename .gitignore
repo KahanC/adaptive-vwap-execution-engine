@@ -49,3 +49,7 @@ results/*
 # Temporary files
 *.log
 *.tmp
+
+/build-release/
+
+/.venv-research/

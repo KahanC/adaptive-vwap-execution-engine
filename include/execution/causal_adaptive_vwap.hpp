@@ -20,7 +20,23 @@ struct CausalAdaptiveVWAPConfig {
     double max_adjustment = 2.0;
     bool terminal_urgency = true;
 
+    // Optional causal execution enhancements.
+    double inventory_feedback_strength = 0.0;
+    double progressive_urgency_strength = 0.0;
+    double progressive_urgency_power = 2.0;
+
     void validate() const {
+        if (!std::isfinite(inventory_feedback_strength) ||
+            inventory_feedback_strength < 0.0 ||
+            !std::isfinite(progressive_urgency_strength) ||
+            progressive_urgency_strength < 0.0 ||
+            !std::isfinite(progressive_urgency_power) ||
+            progressive_urgency_power <= 0.0) {
+            throw std::invalid_argument(
+                "Invalid causal enhancement parameters"
+            );
+        }
+
         if (!std::isfinite(liquidity_sensitivity) ||
             liquidity_sensitivity < 0.0 ||
             !std::isfinite(volatility_sensitivity) ||
@@ -181,9 +197,69 @@ public:
                     config_.max_adjustment
                 );
 
+                double target_quantity =
+                    baseline * adjustment;
+
+                // Progressive urgency uses only the known horizon.
+                if (config_.progressive_urgency_strength > 0.0) {
+                    const double progress =
+                        volume_profile_.size() > 1
+                        ? static_cast<double>(next_interval_) /
+                          static_cast<double>(
+                              volume_profile_.size() - 1
+                          )
+                        : 1.0;
+
+                    const double urgency =
+                        1.0 +
+                        config_.progressive_urgency_strength *
+                        std::pow(
+                            progress,
+                            config_.progressive_urgency_power
+                        );
+
+                    target_quantity *= urgency;
+                }
+
+                // Recover deficits relative to the historical
+                // cumulative volume trajectory.
+                if (config_.inventory_feedback_strength > 0.0) {
+                    const double target_fraction = std::clamp(
+                        1.0 - suffix_weights_[next_interval_] /
+                              suffix_weights_.front(),
+                        0.0,
+                        1.0
+                    );
+
+                    const double target_filled =
+                        static_cast<double>(parent_.quantity) *
+                        target_fraction;
+
+                    const double deficit = std::max(
+                        0.0,
+                        target_filled -
+                        static_cast<double>(filled_quantity())
+                    );
+
+                    const double intervals_remaining =
+                        static_cast<double>(
+                            volume_profile_.size() - next_interval_
+                        );
+
+                    target_quantity +=
+                        config_.inventory_feedback_strength *
+                        (deficit / intervals_remaining);
+                }
+
+                if (std::isnan(target_quantity)) {
+                    throw std::overflow_error(
+                        "Undefined enhanced execution quantity"
+                    );
+                }
+
                 const double bounded_quantity = std::min(
                     static_cast<double>(remaining_quantity_),
-                    baseline * adjustment
+                    target_quantity
                 );
 
                 requested = static_cast<int>(

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "development": {
+    "first_seed": 100000,
+    "seed_count": 1000
+  },
+  "validation": {
+    "first_seed": 200000,
+    "seed_count": 5000
+  },
+  "held_out": {
+    "first_seed": 300000,
+    "seed_count": 10000
+  },
+  "primary_candidate": 229,
+  "primary_control": -1,
+  "candidate_ids": [
+    -1,
+    -2,
+    65,
+    192,
+    229,
+    217,
+    247,
+    120,
+    117,
+    55,
+    52
+  ],
+  "environment_count": 5,
+  "side_count": 2,
+  "completion_penalty_bps": 100,
+  "tail_risk_weight": 0.05,
+  "tail_confidence": 0.95,
+  "statistical_confidence": 0.95,
+  "bootstrap_replications": 2000,
+  "bootstrap_seed": 84721,
+  "multiple_testing": "Holm",
+  "aggregation": "equal_weight_seed_balanced",
+  "shortlist_sha256": "c8e5fab777c67ce73c0578027db5015bae93f43bf04f1d2d15b1a5ef0c274644",
+  "development_summary_sha256": "0c4068d8fe214fdf60b5356705491c0ee468c3c1eaca719c230e91c8019539c3",
+  "parameter_tuning_after_freeze": false
+}
