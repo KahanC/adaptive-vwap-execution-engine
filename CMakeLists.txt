@@ -280,3 +280,51 @@ add_test(
     NAME ConstrainedExecutionSimulatorValidation
     COMMAND test_constrained_simulator
 )
+
+
+# Market impact model tests
+if(BUILD_TESTING)
+    add_executable(
+        test_market_impact
+        tests/test_market_impact.cpp
+    )
+
+    target_include_directories(
+        test_market_impact
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(
+        test_market_impact
+        PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion
+    )
+
+    add_test(
+        NAME MarketImpactModelValidation
+        COMMAND test_market_impact
+    )
+
+    add_executable(
+        test_market_impact_integration
+        tests/test_market_impact_integration.cpp
+    )
+
+    target_include_directories(
+        test_market_impact_integration
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(
+        test_market_impact_integration
+        PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion
+    )
+
+    add_test(
+        NAME MarketImpactIntegrationValidation
+        COMMAND test_market_impact_integration
+    )
+endif()

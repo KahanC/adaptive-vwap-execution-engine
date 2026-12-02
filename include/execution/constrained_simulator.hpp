@@ -1,6 +1,7 @@
 #pragma once
 
 #include "execution/fill.hpp"
+#include "execution/market_impact.hpp"
 #include "execution/market_sequence.hpp"
 #include "execution/schedule.hpp"
 
@@ -15,8 +16,11 @@ namespace execution {
 struct ExecutionConstraints {
     double max_participation_rate = 1.0;
     double fee_per_share = 0.0;
+    MarketImpactConfig market_impact{};
 
     void validate() const {
+        market_impact.validate();
+
         if (!std::isfinite(max_participation_rate) ||
             max_participation_rate <= 0.0 ||
             max_participation_rate > 1.0) {
@@ -100,6 +104,7 @@ simulate_constrained_execution(
 
     int active_minute = -1;
     int remaining_capacity = 0;
+    int interval_filled_quantity = 0;
 
     auto snapshot = snapshots.begin();
 
@@ -124,6 +129,7 @@ simulate_constrained_execution(
             }
 
             active_minute = child.scheduled_minute;
+            interval_filled_quantity = 0;
 
             const int participation_capacity =
                 static_cast<int>(std::floor(
@@ -146,10 +152,56 @@ simulate_constrained_execution(
             continue;
         }
 
+        // Cumulative temporary impact within this interval.
+        const int cumulative_quantity =
+            interval_filled_quantity + filled;
+
+        const double previous_impact_per_share =
+            calculate_market_impact_per_share(
+                *snapshot,
+                interval_filled_quantity,
+                constraints.market_impact
+            );
+
+        const double cumulative_impact_per_share =
+            calculate_market_impact_per_share(
+                *snapshot,
+                cumulative_quantity,
+                constraints.market_impact
+            );
+
+        const double previous_impact_cost =
+            previous_impact_per_share *
+            static_cast<double>(interval_filled_quantity);
+
+        const double cumulative_impact_cost =
+            cumulative_impact_per_share *
+            static_cast<double>(cumulative_quantity);
+
+        const double incremental_impact_per_share =
+            (cumulative_impact_cost - previous_impact_cost) /
+            static_cast<double>(filled);
+
+        if (!std::isfinite(incremental_impact_per_share) ||
+            incremental_impact_per_share < 0.0) {
+            throw std::overflow_error(
+                "Invalid incremental market impact"
+            );
+        }
+
         const double execution_price =
             parent.side == Side::Buy
-                ? snapshot->ask_price
-                : snapshot->bid_price;
+                ? snapshot->ask_price +
+                    incremental_impact_per_share
+                : snapshot->bid_price -
+                    incremental_impact_per_share;
+
+        if (!std::isfinite(execution_price) ||
+            execution_price <= 0.0) {
+            throw std::domain_error(
+                "Invalid impact-adjusted execution price"
+            );
+        }
 
         const ExecutionFill fill{
             child.scheduled_minute,
@@ -163,6 +215,7 @@ simulate_constrained_execution(
         result.fills.push_back(fill);
         result.filled_quantity += filled;
         remaining_capacity -= filled;
+        interval_filled_quantity += filled;
     }
 
     result.unfilled_quantity =
