@@ -140,4 +140,3 @@ inline double calculate_impact_adjusted_price(
 }
 
 } // namespace execution
-
