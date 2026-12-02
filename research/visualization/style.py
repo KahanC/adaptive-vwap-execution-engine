@@ -1,6 +1,7 @@
 """Centralized publication-quality scientific plotting configuration."""
 
 from pathlib import Path
+import sys
 
 import matplotlib
 
@@ -11,6 +12,9 @@ from matplotlib.ticker import AutoMinorLocator, MaxNLocator
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 FIGURE_DIR = PROJECT_ROOT / "figures"
 ARCHIVE_DIR = PROJECT_ROOT / "research" / "archive"
 RESULTS_DIR = PROJECT_ROOT / "results"
@@ -252,6 +256,10 @@ def export_figure(
         }[extension]
 
         fig.savefig(path, metadata=metadata)
+
+        if extension == "svg":
+            from scripts.normalize_svg import normalize
+            normalize(path)
         paths.append(path)
 
     if close:

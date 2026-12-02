@@ -1,4 +1,12 @@
 from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.normalize_svg import normalize
 
 import matplotlib
 matplotlib.use("Agg")
@@ -142,6 +150,9 @@ def save_figure(fig, name):
             bbox_inches="tight",
             pad_inches=0.18,
         )
+
+        if extension == "svg":
+            normalize(path)
 
         assert path.stat().st_size > 1000
 
