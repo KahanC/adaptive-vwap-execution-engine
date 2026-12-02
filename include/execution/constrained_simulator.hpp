@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace execution {
@@ -17,6 +18,7 @@ struct ExecutionConstraints {
     double max_participation_rate = 1.0;
     double fee_per_share = 0.0;
     MarketImpactConfig market_impact{};
+    bool carry_forward_unfilled = false;
 
     void validate() const {
         market_impact.validate();
@@ -97,6 +99,87 @@ simulate_constrained_execution(
             return a.scheduled_minute < b.scheduled_minute;
         }
     );
+
+    // Preserve the original scheduled quantity.
+    std::int64_t original_scheduled_quantity = 0;
+
+    for (const auto& child : ordered_schedule) {
+        original_scheduled_quantity += child.quantity;
+    }
+
+    if (constraints.carry_forward_unfilled) {
+        std::vector<ChildOrder> executable_schedule;
+        executable_schedule.reserve(snapshots.size());
+
+        std::int64_t backlog = 0;
+        auto next_child = ordered_schedule.begin();
+
+        for (const auto& market : snapshots) {
+            if (market.minute < parent.start_minute) {
+                continue;
+            }
+
+            if (market.minute >= parent.end_minute) {
+                break;
+            }
+
+            if (next_child != ordered_schedule.end() &&
+                next_child->scheduled_minute < market.minute) {
+                throw std::invalid_argument(
+                    "Missing market snapshot for scheduled order"
+                );
+            }
+
+            // Release newly scheduled orders into the backlog.
+            while (next_child != ordered_schedule.end() &&
+                   next_child->scheduled_minute == market.minute) {
+                backlog += next_child->quantity;
+                ++next_child;
+            }
+
+            if (backlog == 0) {
+                continue;
+            }
+
+            const int participation_capacity =
+                static_cast<int>(std::floor(
+                    constraints.max_participation_rate *
+                    static_cast<double>(market.traded_volume)
+                ));
+
+            const int capacity = std::min(
+                market.available_liquidity,
+                participation_capacity
+            );
+
+            const int executable_quantity =
+                static_cast<int>(std::min(
+                    backlog,
+                    static_cast<std::int64_t>(capacity)
+                ));
+
+            if (executable_quantity == 0) {
+                continue;
+            }
+
+            executable_schedule.push_back(ChildOrder{
+                parent.symbol,
+                parent.side,
+                executable_quantity,
+                market.minute
+            });
+
+            backlog -= executable_quantity;
+        }
+
+        if (next_child != ordered_schedule.end()) {
+            throw std::invalid_argument(
+                "Missing market snapshot for scheduled order"
+            );
+        }
+
+        ordered_schedule = std::move(executable_schedule);
+    }
 
     ConstrainedExecutionResult result;
     result.parent_quantity = parent.quantity;
@@ -217,6 +300,9 @@ simulate_constrained_execution(
         remaining_capacity -= filled;
         interval_filled_quantity += filled;
     }
+
+    // Retried quantities must not inflate scheduled quantity.
+    result.scheduled_quantity = original_scheduled_quantity;
 
     result.unfilled_quantity =
         result.scheduled_quantity - result.filled_quantity;

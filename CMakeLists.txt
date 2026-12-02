@@ -328,3 +328,28 @@ if(BUILD_TESTING)
         COMMAND test_market_impact_integration
     )
 endif()
+
+# Carry-forward execution tests
+if(BUILD_TESTING)
+    add_executable(
+        test_carry_forward
+        tests/test_carry_forward.cpp
+    )
+
+    target_include_directories(
+        test_carry_forward
+        PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(
+        test_carry_forward
+        PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion
+    )
+
+    add_test(
+        NAME CarryForwardExecutionValidation
+        COMMAND test_carry_forward
+    )
+endif()
