@@ -7,6 +7,7 @@
 ![CMake](https://img.shields.io/badge/Build-CMake-064F8C)
 ![Research](https://img.shields.io/badge/Research-Frozen%20Protocol-334155)
 ![Tests](https://img.shields.io/badge/Local%20Tests-61%20Passing-15803D)
+![License](https://img.shields.io/badge/License-MIT-64748B)
 
 An execution research platform investigating how causal,
 liquidity-aware scheduling and dynamic inventory control
@@ -681,3 +682,7 @@ and execution policies that adapt to changing market regimes.
 **Research focus:** Quantitative execution, market microstructure,
 stochastic simulation, statistical inference and high-performance
 research engineering.
+
+## License
+
+Released under the [MIT License](LICENSE).
